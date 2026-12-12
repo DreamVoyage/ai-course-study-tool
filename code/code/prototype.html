@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习资料处理工具 · 原型</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --bg:#eef1f6;
+    --card:#ffffff;
+    --line:#e2e6ee;
+    --ink:#1b2431;
+    --sub:#6b7688;
+    --brand:#2f6bff;
+    --brand-soft:#eaf0ff;
+    --ok:#12a67a;
+  }
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);
+    padding:26px 22px 40px;
+  }
+  .wrap{max-width:1240px;margin:0 auto;}
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;margin-bottom:20px;
+  }
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo .mark{
+    width:44px;height:44px;border-radius:12px;
+    background:linear-gradient(135deg,#2f6bff,#5c9bff);
+    color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 16px rgba(47,107,255,.28);
+  }
+  .logo h1{font-size:21px;letter-spacing:.5px;}
+  .logo p{font-size:12.5px;color:var(--sub);margin-top:3px;}
+  .tag{
+    font-size:12px;color:var(--brand);background:var(--brand-soft);
+    border:1px solid #d5e0ff;border-radius:999px;padding:6px 12px;
+  }
+
+  .toolbar{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    margin-bottom:16px;box-shadow:0 1px 3px rgba(20,30,50,.05);
+  }
+  button{
+    font-family:inherit;font-size:13.5px;cursor:pointer;
+    border:1px solid transparent;border-radius:9px;padding:9px 15px;
+    transition:.15s;background:#f4f6fb;color:#39445a;
+  }
+  button:hover{background:#e8ecf6;}
+  button.primary{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(47,107,255,.25);}
+  button.primary:hover{background:#255ce6;}
+  button.ghost{background:#fff;border-color:var(--line);}
+  .spacer{flex:1;}
+  .hint{font-size:12px;color:var(--sub);}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px;display:flex;flex-direction:column;
+    box-shadow:0 1px 3px rgba(20,30,50,.05);
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .panel-head span.t{font-size:14px;font-weight:700;}
+  .panel-head span.m{font-size:12px;color:var(--sub);}
+  textarea{
+    width:100%;min-height:300px;flex:1;resize:vertical;
+    border:1px solid var(--line);border-radius:10px;padding:13px;
+    font-family:inherit;font-size:13.5px;line-height:1.75;color:#28313f;
+    background:#fbfcff;outline:none;
+  }
+  textarea:focus{border-color:#b9ccff;background:#fff;}
+  .out{
+    min-height:300px;flex:1;border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;background:#fbfcff;font-size:13.5px;line-height:1.85;
+    overflow:auto;max-height:560px;
+  }
+  .empty{color:#9aa4b6;font-size:13px;padding-top:6px;}
+  .out h4{font-size:13.5px;color:var(--brand);margin:14px 0 8px;padding-left:9px;border-left:3px solid var(--brand);}
+  .out h4:first-child{margin-top:0;}
+  .out .para{color:#2b3444;margin-bottom:8px;}
+  .out .bullets{list-style:none;}
+  .out .bullets li{
+    position:relative;padding-left:16px;margin-bottom:7px;color:#2b3444;
+  }
+  .out .bullets li::before{
+    content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+    border-radius:50%;background:#9db6ff;
+  }
+  .out .code{background:#f0f3fa;border-radius:6px;padding:2px 6px;font-size:12.5px;}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;
+  }
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;
+  }
+  .stat b{display:block;font-size:19px;letter-spacing:.4px;}
+  .stat span{font-size:12px;color:var(--sub);}
+  .stat.good b{color:var(--ok);}
+
+  footer{margin-top:22px;font-size:12px;color:#98a2b4;text-align:center;line-height:1.9;}
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+    background:#1b2431;color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;
+    opacity:0;transition:.25s;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  @media (max-width:900px){.grid{grid-template-columns:1fr;}.stats{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <div class="mark">学</div>
+      <div>
+        <h1>学习资料处理工具</h1>
+        <p>粘贴课件 / 课堂笔记 → 一键清洗格式 · 提取复习要点</p>
+      </div>
+    </div>
+    <div class="tag">人工智能课程实践原型</div>
+  </header>
+
+  <div class="toolbar">
+    <button class="primary" onclick="runClean()">① 清洗文本格式</button>
+    <button class="primary" onclick="runExtract()">② 提取复习要点</button>
+    <button class="ghost" onclick="runSummary()">③ 生成复习卡片</button>
+    <button class="ghost" onclick="copyOut()">复制结果</button>
+    <button class="ghost" onclick="clearAll()">清空</button>
+    <div class="spacer"></div>
+    <div class="hint">全部在本地浏览器运行，不上传任何内容</div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="panel-head">
+        <span class="t">原始学习资料</span>
+        <span class="m" id="in-meta">0 字 / 0 行</span>
+      </div>
+      <textarea id="src" placeholder="把课件、网课转录、课堂手打笔记直接粘贴到这里……"></textarea>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="t">整理结果</span>
+        <span class="m" id="out-meta">待处理</span>
+      </div>
+      <div class="out" id="out"><div class="empty">点击上方按钮开始处理，结果会显示在这里。</div></div>
+    </section>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="s-raw">0</b><span>原始字符数</span></div>
+    <div class="stat"><b id="s-clean">0</b><span>清洗后字符数</span></div>
+    <div class="stat"><b id="s-para">0</b><span>有效段落</span></div>
+    <div class="stat good"><b id="s-cut">0%</b><span>冗余内容占比</span></div>
+  </div>
+
+  <footer>
+    课程原型说明：本页面为纯前端实现，采用关键词权重 + 句子打分的抽取式算法模拟"要点提取"效果，<br>
+    未接入在线大模型接口，用于演示完整交互流程与业务逻辑。
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const srcEl = document.getElementById('src');
+const outEl = document.getElementById('out');
+const demoText = `第三章   机器学习基础
+
+
+
+机器学习是指让计算机从数据中自动学习规律，并用于预测或决策的方法。    它与传统编程最大的区别在于：传统编程由人写规则，机器学习由数据产生规则。
+
+　　按照训练数据是否有标签，可分为监督学习、无监督学习和强化学习三类。监督学习使用带标签的数据，典型任务包括分类与回归，常见算法有线性回归、逻辑回归、决策树、支持向量机。无监督学习不依赖标签，主要用于聚类和降维，代表性算法是K-Means与主成分分析。强化学习通过与环境交互获得奖励信号来优化策略。
+
+
+
+模型评估是重要环节，常用指标包括准确率、精确率、召回率与F1值。因此，当样本类别不平衡时，不能只看准确率，应重点关注召回率与F1值。
+
+过拟合是指模型在训练集上表现很好，但在测试集上效果明显下降，解决方法主要有增加数据量、正则化、简化模型结构和交叉验证。欠拟合则相反，模型过于简单，训练误差本身就很大。
+
+重点：特征工程往往比模型选择更重要，特征决定了模型能力的上限。
+
+课程作业要求使用Python完成一次完整的建模流程，包括数据清洗、特征处理、训练与评估。`;
+
+/* ---------- 文本清洗 ---------- */
+function normalize(text){
+  return text
+    .replace(/\r\n?/g,'\n')
+    .replace(/[ \t\u3000]+/g,' ')
+    .replace(/\n{3,}/g,'\n\n')
+    .split('\n').map(l=>l.trim()).join('\n')
+    .replace(/\n{3,}/g,'\n\n')
+    .trim();
+}
+/* ---------- 分句 ---------- */
+function splitSentences(text){
+  const blocks = text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const out = [];
+  blocks.forEach(b=>{
+    b.split(/(?<=[。！？；!?;])/).forEach(s=>{
+      s = s.trim();
+      if(s.length >= 8) out.push(s.replace(/[。；;]$/,''));
+    });
+  });
+  return out;
+}
+/* ---------- 抽取式打分 ---------- */
+const KEY_HIGH = ['是指','定义','概念','本质','区别','重点','关键','核心','因此','所以','总结','结论','要求','方法','步骤','包括','分为','主要'];
+const KEY_MID  = ['算法','模型','数据','特征','评估','指标','原理','作用','优点','缺点','注意','例如','解决','应用'];
+function scoreSentence(s, idx, total){
+  let score = Math.min(s.length, 90) / 90 * 2;          // 长度分（过短无信息量）
+  KEY_HIGH.forEach(k => { if(s.includes(k)) score += 2.2; });
+  KEY_MID.forEach(k  => { if(s.includes(k)) score += 0.9; });
+  if(/^\d+[\.、]/.test(s)) score += 1.2;                 // 编号条目
+  score += (1 - idx / Math.max(total,1)) * 1.6;          // 位置分，靠前更重要
+  if(/[0-9]/.test(s)) score += 0.4;
+  return score;
+}
+function topSentences(text, n){
+  const arr = splitSentences(text);
+  const scored = arr.map((s,i)=>({s, sc: scoreSentence(s, i, arr.length)}));
+  const picked = scored.sort((a,b)=>b.sc-a.sc).slice(0, n)
+    .sort((a,b)=>arr.indexOf(a.s)-arr.indexOf(b.s));
+  return {picked: picked.map(p=>p.s), total: arr.length};
+}
+function keyTerms(text, limit){
+  limit = limit || 9;
+  const segs = text.replace(/[^\u4e00-\u9fa5]/g,'|').split('|').filter(s=>s.length>=2);
+  const counts = {};
+  segs.forEach(seg=>{
+    for(let n=2;n<=4;n++){
+      for(let i=0;i+n<=seg.length;i++){
+        const g = seg.substr(i,n);
+        if(/[的了是在和与及或等中为有并其之地得把被这那]/.test(g)) continue;
+        counts[g] = (counts[g]||0)+1;
+      }
+    }
+  });
+  const cands = Object.entries(counts)
+    .filter(([g,c])=> (g.length>=3 ? c>=2 : c>=3))   // 两字词要求更高频次，避免碎片
+    .sort((a,b)=> (b[1]*b[0].length*b[0].length) - (a[1]*a[0].length*a[0].length));
+  const chosen = [];
+  for(const [g,c] of cands){
+    const dup = chosen.some(x=>
+      x.g.includes(g) || g.includes(x.g) ||
+      g.includes(x.g.slice(0,2)) || x.g.includes(g.slice(0,2))
+    );
+    if(dup) continue;
+    chosen.push({g,c});
+    if(chosen.length >= limit) break;
+  }
+  return chosen.map(x=>({t:x.g, c:x.c}));
+}
+
+/* ---------- 渲染 ---------- */
+function render(html, meta){
+  outEl.innerHTML = html;
+  document.getElementById('out-meta').textContent = meta || '已处理';
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function updateStats(rawText, cleanText){
+  const paras = cleanText.split(/\n+/).filter(s=>s.trim().length>3).length;
+  const raw = rawText.length;
+  const clean = cleanText.length;
+  document.getElementById('s-raw').textContent = raw;
+  document.getElementById('s-clean').textContent = clean;
+  document.getElementById('s-para').textContent = paras;
+  const cut = raw ? Math.max(0, Math.round((raw-clean)/raw*100)) : 0;
+  document.getElementById('s-cut').textContent = cut + '%';
+}
+function refreshInMeta(){
+  const v = srcEl.value;
+  const lines = v ? v.split('\n').length : 0;
+  document.getElementById('in-meta').textContent = v.replace(/\s/g,'').length + ' 字 / ' + lines + ' 行';
+}
+
+/* ---------- 三个功能 ---------- */
+function runClean(){
+  const raw = srcEl.value;
+  if(!raw.trim()){ toast('请先粘贴学习资料'); return; }
+  const clean = normalize(raw);
+  updateStats(raw, clean);
+  const paras = clean.split(/\n+/).filter(Boolean);
+  render(
+    '<h4>格式清洗结果</h4>' +
+    paras.map(p=>'<p class="para">'+esc(p)+'</p>').join(''),
+    '已清洗 · ' + paras.length + ' 段'
+  );
+}
+function runExtract(){
+  const raw = srcEl.value;
+  if(!raw.trim()){ toast('请先粘贴学习资料'); return; }
+  const clean = normalize(raw);
+  updateStats(raw, clean);
+  const {picked, total} = topSentences(clean, 8);
+  const terms = keyTerms(clean);
+  render(
+    '<h4>核心复习要点（抽取 ' + picked.length + ' / ' + total + ' 句）</h4>' +
+    '<ul class="bullets">' + picked.map(s=>'<li>'+esc(s)+'</li>').join('') + '</ul>' +
+    '<h4>高频关键词</h4>' +
+    '<ul class="bullets">' +
+      terms.map(k=>'<li><span class="code">'+esc(k.t)+'</span> 出现 '+k.c+' 次</li>').join('') +
+    '</ul>' +
+    '<h4>复习提示</h4>' +
+    '<p class="para">以上要点由“关键词权重 + 句子位置 + 信息密度”三项打分抽取，建议配合原文核对后背诵。</p>',
+    '已提取 · ' + picked.length + ' 条要点'
+  );
+}
+function runSummary(){
+  const raw = srcEl.value;
+  if(!raw.trim()){ toast('请先粘贴学习资料'); return; }
+  const clean = normalize(raw);
+  updateStats(raw, clean);
+  const paras = clean.split(/\n+/).filter(s=>s.trim().length>8);
+  const title = (paras[0]||'学习资料').slice(0,26);
+  const {picked} = topSentences(clean, 5);
+  const terms = keyTerms(clean).slice(0,6);
+  render(
+    '<h4>复习卡片</h4>' +
+    '<p class="para"><b>主题：</b>'+esc(title)+'</p>' +
+    '<p class="para"><b>一句话概括：</b>'+esc(picked[0]||'')+'</p>' +
+    '<h4>记忆锚点</h4>' +
+    '<ul class="bullets">' + picked.slice(1).map(s=>'<li>'+esc(s)+'</li>').join('') + '</ul>' +
+    '<h4>自测关键词</h4>' +
+    '<p class="para">' + terms.map(t=>'<span class="code">'+esc(t.t)+'</span>').join('　') + '</p>' +
+    '<p class="para" style="color:#6b7688;font-size:12.5px;">复习方法：遮住要点，只看关键词复述内容，说不出来再回看原文。</p>',
+    '卡片已生成'
+  );
+}
+async function copyOut(){
+  const txt = outEl.innerText.trim();
+  if(!txt){ toast('暂无结果可复制'); return; }
+  try{
+    await navigator.clipboard.writeText(txt);
+    toast('已复制到剪贴板');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+    toast('已复制到剪贴板');
+  }
+}
+function clearAll(){
+  srcEl.value=''; refreshInMeta();
+  render('<div class="empty">点击上方按钮开始处理，结果会显示在这里。</div>','待处理');
+  updateStats('','');
+  document.getElementById('s-cut').textContent='0%';
+}
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+/* ---------- 事件 & 演示模式 ---------- */
+srcEl.addEventListener('input', refreshInMeta);
+
+const params = new URLSearchParams(location.search);
+if(params.has('demo')){
+  srcEl.value = demoText;
+  refreshInMeta();
+  if(params.get('demo') === '2'){ runSummary(); } else { runExtract(); }
+}
+</script>
+</body>
+</html>
